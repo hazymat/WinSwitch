@@ -134,7 +134,8 @@ public sealed class TrayIcon : IDisposable
         // Charging only when Windows says so: plugged in but held (charge limit, weak charger, full) shows a still, faint bolt instead (Mat 18 Nov)
         var report = hasBattery ? BatteryReport() : null; plugged = hasBattery && pluggedIn;
         var charging = plugged && percent < 100 && (report == null ? true : report.Status == Windows.System.Power.BatteryStatus.Charging);
-        var state = App.Settings.Power.Paused ? "paused" : engine.ActiveProfile?.Name ?? "starting";
+        // Tweaks on top show too ("Desk + Night"), since they change what the profile does (SPEC.md › Tweaks)
+        var state = App.Settings.Power.Paused ? "paused" : (engine.ActiveProfile?.Name ?? "starting") + string.Concat(engine.ActiveTweaks.Select(tweak => " + " + tweak.Name));
         // Anything a dot means comes first, with its dot, so hovering always says what it is (Mat 18 Nov); the tip is capped at 127 characters
         var notes = "";
         if (App.Notices.Unanswered.Count > 0) { var title = App.Notices.Unanswered[0].Title; notes += "\n🟠 " + (title.Length > 44 ? title[..43] + "…" : title) + (App.Notices.Unanswered.Count > 1 ? $" (+{App.Notices.Unanswered.Count - 1} more)" : ""); }
