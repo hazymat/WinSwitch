@@ -172,7 +172,7 @@ Elevated apps need the helper to start again; without it, WinSwitch says so inst
 
 ## Tweaks (day and night, and other small changes)
 
-A tweak is a few settings laid over whichever profile is active, so you don't need a "Desk night" copy of every profile. Example **Night**: turn off screen after 2 minutes, volume down 20% (or set to 25%). While a tweak is on, the tray shows "Desk + Night" and only the tweak's settings differ.
+A tweak is a few settings laid over whichever profile is active, so you don't need a "Desk night" copy of every profile. Example **Night**: turn off screen after 2 minutes, volume down 20% (or set to 25%). While a tweak is on, the tray shows "Desk + Night" and only the tweak's settings differ. The tray hover text says "Profile: Desk + Night", and Settings shows a note on the profile that's on now: "Night is on until 07:00, so right now it's turn off screen after 2 minutes instead of 15 minutes, brightness 5% instead of 80%." (Mat 4 Dec: the screen going off after 2 minutes looked like a bug with nothing saying why)
 
 A tweak turns on and off by any of:
 - **Schedule:** fixed times (Night 22:00 to 07:00), or sunset to sunrise (from Windows' location if allowed, otherwise your time zone).

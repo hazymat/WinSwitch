@@ -185,10 +185,33 @@ public partial class SettingsWindow : Window
         }
         else if (profile.IsStarting) profileEditor.Children.Add(Callout("Change it if you like. Even if you do, WinSwitch keeps its own copy of the settings it captured when it was installed, and puts those back if you uninstall it. You can see them under Original settings.", warning: true));
         AddQuestionsCallout(profileEditor);
+        AddTweakOnTopCallout(profileEditor, profile);
         var dialsPanel = new StackPanel { IsEnabled = !locked, Opacity = locked ? 0.55 : 1 };
         profileEditor.Children.Add(dialsPanel);
         AddVisualDials(dialsPanel, profile);
         if (!profile.IsStarting) AddAppsToStop(profileEditor, profile);
+    }
+
+    // A tweak that's on now overrides part of the profile on now (Night's 2 minute screen off over a 15 minute profile): say so, or the page looks wrong (Mat 4 Dec)
+    void AddTweakOnTopCallout(Panel page, Profile profile)
+    {
+        if (profile is Tweak || Settings.Power.Paused || App.Engine.ActiveProfile?.Id != profile.Id) return;
+        var pluggedIn = PowerApi.PowerStatus().pluggedIn;
+        var underneath = Engine.Effective(profile, Array.Empty<Tweak>(), Settings.Profiles.FirstOrDefault(candidate => candidate.IsStarting));
+        foreach (var tweak in App.Engine.ActiveTweaks)
+        {
+            var changes = new List<string>();
+            foreach (var (key, pair) in tweak.Values)
+            {
+                if ((pluggedIn ? pair.Ac : pair.Dc) is not { } tweakValue || Catalog.Find(key) is not { } setting) continue;
+                var ownValue = underneath.TryGetValue(key, out var own) ? pluggedIn ? own.Ac : own.Dc : null;
+                if (ownValue == tweakValue) continue;
+                changes.Add($"{setting.Label.ToLowerInvariant()} {setting.Describe(tweakValue)}" + (ownValue is { } mine ? $" instead of {setting.Describe(mine)}" : ""));
+            }
+            if (changes.Count == 0) continue;
+            var until = tweak.Scheduled && Engine.ScheduleSaysOn(tweak) ? $" until {tweak.To}" : "";
+            page.Children.Add(Callout($"{tweak.Name} is on{until}, so right now it's {string.Join(", ", changes)}. You can turn {tweak.Name} off from the tray menu."));
+        }
     }
 
     // Apps to stop: each with Always / On battery, and Add apps… opening the combined chooser (SPEC.md › Apps to stop)
